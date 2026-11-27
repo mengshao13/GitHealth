@@ -98,7 +98,7 @@ API 文档：http://localhost:8000/docs
 
 ## 检测规则与评分
 
-规则全表见 [docs/detection_rules.md](docs/detection_rules.md)。评分权重：
+规则全表见 [docs/detection_rules.md](docs/detection_rules.md)。测试 fixture 可用行内 `githealth:allow` 标注豁免（审计可见，未标注内容照常检测）。评分权重：
 
 | 维度 | 满分 | 规则摘要 |
 |---|---|---|
