@@ -177,6 +177,9 @@ def analyze_secrets(
             continue
         hits_in_file = 0
         for lineno, line in enumerate(text.splitlines(), 1):
+            # 行内豁免标注（审计可见）：仅跳过被显式标注的行，其余照常检测
+            if "githealth:allow" in line.lower():
+                continue
             accepted_spans: list[tuple[int, int]] = []
             for rule in _RULES:
                 for m in rule["pattern"].finditer(line):
