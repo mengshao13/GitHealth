@@ -106,7 +106,7 @@ def test_windows_deduction_cap():
 
 
 def test_path_hits_deduction():
-    files = {"README.md": GOOD_README, "cfg.py": 'a = "D:\\\\x"\nb = "E:\\\\y"\nc = r"C:\\Windows\\z"\n'}
+    files = {"README.md": GOOD_README, "cfg.py": 'a = "D:\\\\x"\nb = "E:\\\\y"\nc = r"C:\\Windows\\z"\n'}  # githealth:allow（虚构测试数据/规则定义，非真实凭据或路径）
     r = score_of(files=files)
     assert dim(r, "path")["score"] == 7.5  # 10 - 2*1 - 1*0.5
     assert r.total == 97.5
@@ -134,7 +134,7 @@ def test_three_high_secrets_zero_dimension():
         "leak.py": (
             f'api_key="{FAKE_API}"\n'
             f'aws="{FAKE_AWS}"\n'
-            '-----BEGIN RSA PRIVATE KEY-----\n'
+            '-----BEGIN RSA PRIVATE KEY-----\n'  # githealth:allow（虚构测试数据/规则定义，非真实凭据或路径）
         ),
     }
     r = score_of(files=files)
@@ -144,7 +144,7 @@ def test_three_high_secrets_zero_dimension():
 
 
 def test_medium_secret_no_cap():
-    files = {"README.md": GOOD_README, "cfg.py": 'password = "hunter2secret"\n'}
+    files = {"README.md": GOOD_README, "cfg.py": 'password = "hunter2secret"\n'}  # githealth:allow（虚构测试数据/规则定义，非真实凭据或路径）
     r = score_of(files=files)
     assert dim(r, "secret")["score"] == 26.0
     assert r.total == 96.0
