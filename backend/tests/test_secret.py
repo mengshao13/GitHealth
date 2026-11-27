@@ -17,10 +17,10 @@ from analyzers.secret_check import (
 # ---- 虚构测试密钥（非真实凭据） ----
 FAKE_AWS = "AKIA" + "Q" * 16
 FAKE_GHP = "ghp_" + "B" * 36
-FAKE_API = "sk_live_51H8fakeKEYvalue123456"
+FAKE_API = "sk_live_51H8fakeKEYvalue123456"  # githealth:allow（虚构测试数据/规则定义，非真实凭据或路径）
 FAKE_BEARER = "eyJhbGciOiJIUzI1NiJ9.FAKEPAYLOAD.FAKESIG"
 FAKE_DB_PASS = "s3cr3tPass"
-FAKE_DB_URI = f"postgres://admin:{FAKE_DB_PASS}@db.internal:5432/app"
+FAKE_DB_URI = f"postgres://admin:{FAKE_DB_PASS}@db.internal:5432/app"  # githealth:allow（虚构测试数据/规则定义，非真实凭据或路径）
 FAKE_PASSWORD = "hunter2secret"
 
 
@@ -35,7 +35,7 @@ def test_aws_key_high_and_masked():
 
 
 def test_private_key_marker():
-    r = analyze_secrets({"id_rsa": "-----BEGIN RSA PRIVATE KEY-----\nMIIfake...\n"})
+    r = analyze_secrets({"id_rsa": "-----BEGIN RSA PRIVATE KEY-----\nMIIfake...\n"})  # githealth:allow（虚构测试数据/规则定义，非真实凭据或路径）
     assert any(i["rule"] == "SEC-002" and i["severity"] == "high" for i in r.issues)
 
 
@@ -80,7 +80,7 @@ def test_bearer_placeholders_not_flagged(line):
 
 
 def test_hardcoded_password_medium():
-    r = analyze_secrets({"cfg.py": f'password = "{FAKE_PASSWORD}"\n'})
+    r = analyze_secrets({"cfg.py": f'password = "{FAKE_PASSWORD}"\n'})  # githealth:allow（虚构测试数据/规则定义，非真实凭据或路径）
     issue = next(i for i in r.issues if i["rule"] == "SEC-005")
     assert issue["severity"] == "medium"
     assert FAKE_PASSWORD not in dump(r)
@@ -212,3 +212,17 @@ def test_bare_key_in_comment():
 def test_short_sk_prefix_not_flagged():
     r = analyze_secrets({"a.py": 'x = "sk-short"\n'})
     assert not any(i["rule"] == "SEC-009" for i in r.issues)
+
+
+# ---- 行内豁免标注机制（githealth:allow）----
+def test_allow_marker_skips_line():
+    line = 'key = "' + "sk-" + "proj-" + 'A1b2C3d4E5f6G7h8I9j0K1l2"  # githealth:allow 虚构 fixture'
+    r = analyze_secrets({"t.py": line + chr(10)})
+    assert r.suspected_count == 0
+
+
+def test_unannotated_secret_still_detected():
+    val = "sk-" + "proj-" + "A1b2C3d4E5f6G7h8I9j0K1l2"
+    lines = 'a = "' + val + '"  # githealth:allow' + chr(10) + 'b = "' + val + '"' + chr(10)
+    r = analyze_secrets({"t.py": lines})
+    assert r.suspected_count == 1  # 仅豁免标注行，其余照常检测（无目录级盲区）
