@@ -42,7 +42,7 @@ _RULES = [
     ),
     (
         "PATH-006", "root 用户目录", "low",
-        re.compile(r"(?<![A-Za-z0-9_/.])/root(?:/[^\s\"'`,;)\]}<>|]*)?"),
+        re.compile(r"(?<![A-Za-z0-9_/.])/root(?:/[^\s\"'`,;)\]}<>|]*)?"),  # githealth:allow（虚构测试数据/规则定义，非真实凭据或路径）
     ),
 ]
 
@@ -79,6 +79,9 @@ def analyze_paths(files: dict[str, str]) -> PathCheckResult:
         result.files_scanned += 1
         hits_in_file = 0
         for lineno, line in enumerate(text.splitlines(), 1):
+            # 行内豁免标注（审计可见）：仅跳过被显式标注的行，其余照常检测
+            if "githealth:allow" in line.lower():
+                continue
             accepted_spans: list[tuple[int, int]] = []
             for rule_id, rule_name, severity, pattern in _RULES:
                 for m in pattern.finditer(line):
