@@ -1,6 +1,6 @@
 # GitHealth 检测规则与评分细则
 
-规则版本：`1.1.0`（core/config.py RULES_VERSION）。规则变化须递增版本号，使 SHA 缓存失效。
+规则版本：`1.2.0`（core/config.py RULES_VERSION）。规则变化须递增版本号，使 SHA 缓存失效。
 
 ## 一、项目完整度（analyzers/completeness.py）
 
@@ -29,12 +29,12 @@
 
 | 规则 | 等级 | 模式 |
 |---|---|---|
-| PATH-001 | 中危 | `X:\Users\...`（含源码双反斜杠转义） |
-| PATH-002 | 低危 | `X:\Windows\...` / Program Files / ProgramData |
-| PATH-003 | 中危 | 其他盘符绝对路径 `X:\...` |
+| PATH-001 | 中危 | `X:\Users\...`（含源码双反斜杠转义） | <!-- githealth:allow 规则示例 -->
+| PATH-002 | 低危 | `X:\Windows\...` / Program Files / ProgramData | <!-- githealth:allow 规则示例 -->
+| PATH-003 | 中危 | 其他盘符绝对路径 `X:\...` | <!-- githealth:allow 规则示例 -->
 | PATH-004 | 中危 | `/home/<user>/...` |
 | PATH-005 | 中危 | `/Users/<user>/...`（macOS） |
-| PATH-006 | 低危 | `/root/...` |
+| PATH-006 | 低危 | `/root/...` | <!-- githealth:allow 规则示例 -->
 
 防误判：
 - URL 中的路径不报（前置字符为字母/数字/斜杠/点等被_lookbehind_排除）；
@@ -52,7 +52,7 @@
 | SEC-003 | 高危 | 硬编码 API Key/Secret 赋值（api_key/secret_key/access_key/auth_token/client_secret = 长值） |
 | SEC-004 | 高危 | Bearer Token（≥20 位） |
 | SEC-005 | 中危 | 硬编码密码（password/passwd/pwd = ≥6 位值） |
-| SEC-006 | 高危 | 数据库连接凭据（mysql/postgres/mongodb/redis/amqp/mssql://user:pass@host） |
+| SEC-006 | 高危 | 数据库连接凭据（mysql/postgres/mongodb/redis/amqp/mssql://user:pass@host） | <!-- githealth:allow 规则示例 -->
 | SEC-007 | 高危 | 被 Git 跟踪的真实 .env（含 .env.production 等；文件级判定，不枚举内容） |
 | SEC-008 | 高危 | GitHub Token（ghp_/gho_/ghu_/ghs_/ghr_、github_pat_） |
 | SEC-009 | 高危 | 独立出现的 OpenAI/Stripe 密钥（sk-… / sk-proj-… / sk_live_… / sk_test_…） |
@@ -86,3 +86,10 @@
 - 优先级：根 README → 依赖清单 → .env* → 常见文本扩展名 → 其他。
 - 上限 1000 文件；单文件 1MB；二进制扩展名跳过；请求 15s/读取 10s。
 - 单文件读取失败记入 errors 并继续（部分扫描），不中断整体。
+
+## 七、行内豁免标注（v1.2.0 新增）
+
+- 源码/文档行内含 `githealth:allow`（大小写不敏感）时，该行跳过敏感信息与路径检测。
+- 用途：安全检测器自身的**虚构测试 fixture**、规则示例文本（本题目要求"使用虚构测试密钥"，fixture 必须保留）。
+- **安全边界**：仅豁免被显式标注的单行，其余内容（含 tests/ 目录未标注行）照常检测——不存在目录级盲区；标注在源码中审计可见。
+- 本项目自扫描（mengshao13/GitHealth）经此机制消除 fixture 误报，真实风险检测能力不受影响。
