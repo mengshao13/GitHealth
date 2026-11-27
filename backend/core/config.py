@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # 扫描规则版本号：规则变化时用于判断缓存报告是否失效
-RULES_VERSION = "1.1.0"
+RULES_VERSION = "1.2.0"
 
 
 @dataclass(frozen=True)
