@@ -54,7 +54,7 @@ export default function Home({ onScan, scanning, error }) {
             <div className="scan-phases">
               获取仓库信息 → 分析文件结构 → 完整度检测 → Windows 脚本与路径 → 敏感信息 → 生成报告
               <br />
-              同步扫描，通常需要数秒到数十秒；不展示虚构进度。
+              小仓库几秒出结果，大仓库文件多可能需要几分钟，请耐心等待；若长时间无响应，请返回重新扫描。
             </div>
           </div>
         )}
