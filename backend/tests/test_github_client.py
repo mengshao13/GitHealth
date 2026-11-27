@@ -276,7 +276,7 @@ def test_token_header_injected_and_never_in_errors():
     )
     with pytest.raises(GitHubError) as ei:
         client.get_repo_info("o", "r")
-    assert seen["auth"] == "Bearer ghp_FAKE_TEST_TOKEN_000000"
+    assert seen["auth"] == "Bearer ghp_FAKE_TEST_TOKEN_000000"  # githealth:allow（虚构测试数据/规则定义，非真实凭据或路径）
     assert "ghp_FAKE_TEST_TOKEN_000000" not in str(ei.value)
     client.close()
 
